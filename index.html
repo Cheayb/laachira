@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعشرة - حساب المصاريف بين المعاشرين</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--ink:#16302b;--mute:#5b736d;--line:#d5e1dd;--accent:#1f7a6b;--accent-ink:#fff;--plus:#17803d;--minus:#b8321f;--chip:#e3efeb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a18;--card:#172623;--ink:#e6f1ee;--mute:#92aaa4;--line:#29403b;--accent:#3fb59f;--accent-ink:#06201b;--plus:#5fd18a;--minus:#ff8a78;--chip:#1f3330}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:2rem;font-weight:800;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+input,button{font:inherit;color:inherit}
+input[type=text],input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+button.ghost{background:var(--chip);color:var(--ink)}
+button.x{background:none;color:var(--minus);padding:2px 8px;font-size:1.1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--chip);border-radius:20px;padding:2px 12px;display:flex;align-items:center;gap:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;color:inherit}
+label.p{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:20px;padding:2px 12px;margin:0 0 6px 6px;cursor:pointer}
+.lbl{font-size:.9rem;color:var(--mute);margin:6px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li.e{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+li.e:first-child{border-top:0}
+.small{font-size:.85rem;color:var(--mute)}
+.bal{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.bal:first-child{border-top:0}
+.pos{color:var(--plus);font-weight:800}.neg{color:var(--minus);font-weight:800}
+.tr{padding:10px;background:var(--chip);border-radius:8px;margin-bottom:6px}
+.empty{color:var(--mute)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.book{display:flex;gap:0;overflow-x:auto;border:2px solid var(--ink);border-radius:6px;background:var(--card);background-image:repeating-linear-gradient(transparent 0,transparent 35px,var(--line) 35px,var(--line) 36px)}
+.col{min-width:130px;flex:1;border-inline-start:2px solid var(--ink);display:flex;flex-direction:column}
+.col:first-child{border-inline-start:0}
+.col h3{margin:0;padding:8px;text-align:center;font-size:1.1rem;background:var(--chip);border-bottom:2px solid var(--ink);position:relative}
+.col h3 button{position:absolute;top:2px;inset-inline-start:2px;font-size:.9rem}
+.ln{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-weight:600}
+.ln button{padding:0 4px;font-size:1rem}
+.fill{flex:1;min-height:36px}
+.tot{border-top:2px solid var(--ink);background:var(--chip);padding:6px 8px;text-align:center;font-weight:800}
+.add{padding:6px;border-top:1px solid var(--line);background:var(--card)}
+.add input{margin-bottom:6px;text-align:center}
+.add button{width:100%}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>لعشرة 🍽️</h1>
+<p class="sub">كل واحد كيشري، وفآخر السيمانة كنشوفو شكون خاصو يرجع لشكون.</p>
+
+<section>
+  <h2>المعاشرين</h2>
+  <div class="row">
+    <input type="text" id="newName" placeholder="سمية واحد جديد" aria-label="سمية المعاشر">
+    <button id="addMember">زيد</button>
+  </div>
+  <div class="chips" id="members"></div>
+  <p class="small" id="msg" role="status"></p>
+</section>
+
+<section>
+  <h2>كناش السيمانة</h2>
+  <p class="small">بحال الكناش: كل واحد وسميتو فالراس، ومتحتها كلشي ما خلص فالسيمانة. المبلغ كيتقسم على جميع المعاشرين.</p>
+  <div id="persons"></div>
+</section>
+
+<section>
+  <h2>مصاريف هاد السيمانة</h2>
+  <p id="total" style="font-size:1.3rem;font-weight:800;margin:0"></p>
+</section>
+
+<section>
+  <h2>الحساب</h2>
+  <div id="balances"></div>
+  <h2 style="margin-top:14px">التسوية</h2>
+  <div id="transfers"></div>
+  <div class="actions">
+    <button id="close">سالي السيمانة وبدا وحدة جديدة</button>
+    <button id="cancelClose" class="ghost" hidden>لا، رجع</button>
+  </div>
+  <p class="small" id="msg2" role="status"></p>
+</section>
+
+<section>
+  <h2>السيمانات اللي فاتت</h2>
+  <div id="history"><p class="empty">ما كاين والو بعد.</p></div>
+</section>
+</main>
+
+<script>
+const KEY = "laachira-v1";
+let S = load();
+
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.members) return d; } catch(e){}
+  return { members: [], expenses: [], weeks: [] };
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const nm = id => (S.members.find(m => m.id === id) || {name:"؟"}).name;
+const fmt = n => (Math.round(n*100)/100).toLocaleString("en-US") + " درهم";
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function compute(members, expenses){
+  const bal = {}; members.forEach(m => bal[m.id] = 0);
+  expenses.forEach(e => {
+    const ps = e.parts.filter(p => p in bal);
+    if (!ps.length || !(e.payer in bal)) return;
+    bal[e.payer] += e.amount;
+    ps.forEach(p => bal[p] -= e.amount / ps.length);
+  });
+  const cr = [], de = [];
+  Object.entries(bal).forEach(([id,v]) => { v = Math.round(v*100)/100; if (v > 0.01) cr.push([id,v]); else if (v < -0.01) de.push([id,-v]); });
+  cr.sort((a,b) => b[1]-a[1]); de.sort((a,b) => b[1]-a[1]);
+  const tr = []; let i = 0, j = 0;
+  while (i < de.length && j < cr.length){
+    const x = Math.min(de[i][1], cr[j][1]);
+    tr.push({from: de[i][0], to: cr[j][0], amount: Math.round(x*100)/100});
+    de[i][1] -= x; cr[j][1] -= x;
+    if (de[i][1] < 0.01) i++;
+    if (cr[j][1] < 0.01) j++;
+  }
+  return {bal, tr};
+}
+
+function render(){
+  $("members").innerHTML = S.members.length
+    ? S.members.map(m => `<span class="chip">${esc(m.name)}<button class="x" data-rm="${m.id}" aria-label="حيد ${esc(m.name)}">×</button></span>`).join("")
+    : `<span class="empty">زيد المعاشرين باش تبدا.</span>`;
+
+  const qv = {};
+  document.querySelectorAll("#persons input[data-q]").forEach(i => qv[i.dataset.q] = i.value);
+  $("persons").innerHTML = S.members.length ? `<div class="book">` + S.members.map(m => {
+    const mine = S.expenses.filter(e => e.payer === m.id);
+    const sum = mine.reduce((a,e) => a + e.amount, 0);
+    return `<div class="col"><h3>${esc(m.name)}</h3>
+      ${mine.map(e => `<div class="ln" title="${esc(e.label)}"><span>${fmt(e.amount).replace(" درهم","")}</span><button class="x" data-del="${e.id}" aria-label="مسح">×</button></div>`).join("")}
+      <div class="fill"></div>
+      <div class="add"><input type="number" data-q="${m.id}" value="${qv[m.id]||""}" placeholder="0" min="0" step="0.5" inputmode="decimal" aria-label="مبلغ ${esc(m.name)}"><button data-quick="${m.id}">زيد</button></div>
+      <div class="tot">${fmt(sum)}</div></div>`;
+  }).join("") + `</div>` : `<p class="empty">زيد المعاشرين أولا.</p>`;
+
+  const tot = S.expenses.reduce((a,e) => a + e.amount, 0);
+  $("total").textContent = "المجموع: " + fmt(tot);
+
+  const {bal, tr} = compute(S.members, S.expenses);
+  $("balances").innerHTML = S.members.length
+    ? S.members.map(m => { const v = Math.round(bal[m.id]*100)/100;
+        return `<div class="bal"><span>${esc(m.name)}</span><span class="${v>0?"pos":v<0?"neg":""}">${v>0?"كيرجعو ليه "+fmt(v):v<0?"خاصو يخلص "+fmt(-v):"متساوي"}</span></div>`; }).join("")
+    : `<p class="empty">زيد المعاشرين أولا.</p>`;
+  $("transfers").innerHTML = tr.length
+    ? tr.map(t => `<div class="tr"><strong>${esc(nm(t.from))}</strong> يعطي <strong>${esc(nm(t.to))}</strong> ${fmt(t.amount)}</div>`).join("")
+    : `<p class="empty">ما كاين حتى تحويل خاصو يتدار.</p>`;
+
+  $("history").innerHTML = S.weeks.length
+    ? S.weeks.slice().reverse().map(w => `<details><summary>${esc(w.date)} - ${fmt(w.total)}</summary>
+        ${w.expenses.map(e => `<div class="small">${esc(e.label)}: ${fmt(e.amount)} (${esc(w.names[e.payer]||"؟")})</div>`).join("")}
+        ${w.transfers.map(t => `<div class="tr">${esc(w.names[t.from]||"؟")} يعطي ${esc(w.names[t.to]||"؟")} ${fmt(t.amount)}</div>`).join("") || '<div class="small">كلشي متساوي.</div>'}
+      </details>`).join("")
+    : `<p class="empty">ما كاين والو بعد.</p>`;
+}
+
+function say(t){ $("msg").textContent = t; }
+
+$("addMember").onclick = () => {
+  const n = $("newName").value.trim();
+  if (!n) return;
+  if (S.members.some(m => m.name === n)) { say("هاد السمية كاينة ديجا."); return; }
+  S.members.push({id: uid(), name: n});
+  $("newName").value = ""; save(); render();
+};
+$("newName").addEventListener("keydown", e => { if (e.key === "Enter") $("addMember").click(); });
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.dataset && e.target.dataset.q){
+    document.querySelector(`[data-quick="${e.target.dataset.q}"]`).click();
+  }
+});
+document.addEventListener("click", e => {
+  const q = e.target.dataset.quick;
+  if (q){
+    const inp = document.querySelector(`#persons input[data-q="${q}"]`);
+    const v = parseFloat(inp.value);
+    if (!(v > 0)) { inp.focus(); return; }
+    S.expenses.push({id: uid(), label: "مصروف", amount: v, payer: q, parts: S.members.map(m => m.id)});
+    inp.value = ""; save(); render(); return;
+  }
+  const rm = e.target.dataset.rm, del = e.target.dataset.del;
+  if (rm){
+    if (S.expenses.some(x => x.payer === rm || x.parts.includes(rm))) { say("ما تقدرش تحيد واحد عندو مصاريف هاد السيمانة. سالي السيمانة أولا."); return; }
+    S.members = S.members.filter(m => m.id !== rm); save(); render();
+  }
+  if (del){ S.expenses = S.expenses.filter(x => x.id !== del); save(); render(); }
+});
+
+let confirming = false;
+function resetClose(){ confirming = false; $("close").textContent = "سالي السيمانة وبدا وحدة جديدة"; $("cancelClose").hidden = true; }
+$("cancelClose").onclick = () => { resetClose(); $("msg2").textContent = ""; };
+$("close").onclick = () => {
+  if (!S.expenses.length) { $("msg2").textContent = "الكناش خاوي، ما كاين والو باش تسالي."; return; }
+  if (!confirming){
+    confirming = true;
+    $("close").textContent = "إيه، سالي";
+    $("cancelClose").hidden = false;
+    $("msg2").textContent = "غادي تتحفظ هاد السيمانة فالتاريخ ويتفرغ الكناش. واش متأكد؟";
+    return;
+  }
+  const {tr} = compute(S.members, S.expenses);
+  const names = {}; S.members.forEach(m => names[m.id] = m.name);
+  S.weeks.push({
+    date: new Date().toLocaleDateString("ar-MA", {day:"numeric", month:"long", year:"numeric"}),
+    total: S.expenses.reduce((a,e) => a + e.amount, 0),
+    expenses: S.expenses, transfers: tr, names
+  });
+  S.expenses = []; save(); resetClose();
+  $("msg2").textContent = "تحفظات السيمانة. بدا كناش جديد.";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
